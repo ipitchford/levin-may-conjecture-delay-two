@@ -1,0 +1,186 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 22 December 2026 for 0.1.0-candidate from the paper, the research lead's literature status record of 21 December 2026 and the coordinator sweep of 22 December 2026. It records scrutiny performed, not historical priority; a negative search is not proof of novelty.",
+ "contributionMap": [
+  {
+   "claim": "Theorem 1.1: for every 0 < alpha <= alpha* = (sqrt5-1)/2 and every positive initial triple, the solution of x(n+1) = x(n) exp(alpha - x(n-2)) converges to alpha and the equilibrium is Lyapunov stable; for alpha > alpha* it is unstable (global asymptotic stability exactly on (0, alpha*])",
+   "unit": "statement",
+   "paperLocation": "Section 1.3 (Theorem 1.1); assembled in Section 7",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "literature reading pass of 21 December 2026: Semantic Scholar and arXiv searches, citation lists of Bartha-Garab-Krisztin 2013 and Liz-Tkachenko-Trofimchuk 2006, Szeged CSM and ICDEA programmes, and full-text reading of the sources listed in sourcesReadInFull",
+     "query": "Levin May conjecture delay; delayed Ricker map global stability d = 2; 3-dimensional Ricker map; x_{n+1} = x_n exp(alpha - x_{n-2})"
+    },
+    {
+     "date": "2026-12-22",
+     "corpus": "coordinator sweep of 22 December 2026: Zenodo, GitHub, OpenAlex, arXiv listing and the Evidence Press catalogue (feed.json)",
+     "query": "Levin-May; delayed Ricker; Ricker delay two global stability"
+    }
+   ],
+   "closestPriorWork": "Bartha, Garab and Krisztin 2013 (delay one, including the critical value); Tkachenko and Trofimchuk 2006 (alpha < 5/9 for delay two, as stated in BGK eq. (1.4)); Liz, Tkachenko and Trofimchuk 2006 (alpha <= 1/2); Kocic and Ladas 1992 (alpha <= 1/3); Dudas CSM 2016 and 2018 talk abstracts (announced results on this delay-two Ricker case; no published proof)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "dated searches of 21-22 December 2026; a negative search of limited scope is not proof of novelty; no priority claim; the Szeged group announced related unpublished work (Section 9)"
+  },
+  {
+   "claim": "Supplementary Proposition 8.1: first Lyapunov coefficient (3 alpha* - 8)/44 < 0 at the Neimark-Sacker point alpha*",
+   "unit": "statement",
+   "paperLocation": "Section 8 (Proposition 8.1)",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "literature reading pass of 21 December 2026: Semantic Scholar and arXiv searches, citation lists of Bartha-Garab-Krisztin 2013 and Liz-Tkachenko-Trofimchuk 2006, Szeged CSM and ICDEA programmes, and full-text reading of the sources listed in sourcesReadInFull",
+     "query": "Neimark-Sacker first Lyapunov coefficient delayed Ricker map"
+    }
+   ],
+   "closestPriorWork": "Standard normal-form formula (Kuznetsov 2004); BGK 2013 computed the analogous coefficient for delay one",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the formula is standard; the delay-two value is computed here and is not used in the proof"
+  },
+  {
+   "claim": "Method: a single quartic polynomial Lyapunov function, linear in the parameter, on an explicit absorbing box in logarithmic coordinates, with exact cancellation of the second- and third-order decrease terms in the neutral direction at alpha*, certified by Bernstein expansion and de Casteljau subdivision in exact rational arithmetic",
+   "unit": "method",
+   "paperLocation": "Sections 2-5 and 9",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "literature reading pass of 21 December 2026: Semantic Scholar and arXiv searches, citation lists of Bartha-Garab-Krisztin 2013 and Liz-Tkachenko-Trofimchuk 2006, Szeged CSM and ICDEA programmes, and full-text reading of the sources listed in sourcesReadInFull",
+     "query": "polynomial Lyapunov function Ricker delay; Bernstein certificate global stability difference equation; centre manifold graph enclosure Ricker"
+    },
+    {
+     "date": "2026-12-22",
+     "corpus": "coordinator sweep of 22 December 2026: Zenodo, GitHub, OpenAlex, arXiv listing and the Evidence Press catalogue (feed.json)",
+     "query": "Bernstein Lyapunov certificate delayed Ricker"
+    }
+   ],
+   "closestPriorWork": "Bartha-Garab-Krisztin 2013 and Dudas-Krisztin 2021 (normal form or centre-manifold neighbourhood plus rigorous graph enclosure); Farouki 2012 (Bernstein basis and subdivision)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "Bernstein positivity certificates are standard; their use with a single parameter-uniform polynomial Lyapunov function for this problem is this work, within the bounded search"
+  },
+  {
+   "claim": "Absorbing box [-7/5, 3/4]^3 in logarithmic coordinates for 1/3 <= alpha <= alpha*",
+   "unit": "proof",
+   "paperLocation": "Section 2 (Lemma 2.2)",
+   "searches": [
+    {
+     "date": "2026-12-21",
+     "corpus": "literature reading pass of 21 December 2026: Semantic Scholar and arXiv searches, citation lists of Bartha-Garab-Krisztin 2013 and Liz-Tkachenko-Trofimchuk 2006, Szeged CSM and ICDEA programmes, and full-text reading of the sources listed in sourcesReadInFull",
+     "query": "absorbing set delayed Ricker map envelope sequences"
+    }
+   ],
+   "closestPriorWork": "Envelope and absorbing-square arguments of BGK 2013 Section 2 for delay one; Liz-Tkachenko-Trofimchuk 2006",
+   "verdict": "partially-known-cited",
+   "verdictNote": "elementary barrier argument in the spirit of the cited works"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "F. A. Bartha, A. Garab and T. Krisztin, Local stability implies global stability for the 2-dimensional Ricker map, J. Difference Equ. Appl. 19 (2013) 2043-2078; arXiv:1209.2406",
+   "usedFor": "formulation of the conjecture, delay-one result, statement of the 5/9 bound (eq. (1.4))",
+   "readWhat": "arXiv v1 in full; accepted manuscript checked for the open-problem and d >= 2 remarks",
+   "evidenceLocator": "https://doi.org/10.1080/10236198.2013.804916",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "E. Liz, V. Tkachenko and S. Trofimchuk, Global stability in discrete population models with delayed-density dependence, Math. Biosci. 199 (2006) 26-37",
+   "usedFor": "the alpha <= 1/2 bound and the record of the Kocic-Ladas bound",
+   "readWhat": "in full; Corollary 4.3 and the Ricker application",
+   "evidenceLocator": "https://doi.org/10.1016/j.mbs.2005.03.016",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "J. Dudas and T. Krisztin, Global stability for the three-dimensional logistic map, Nonlinearity 34 (2021) 894-938",
+   "usedFor": "closest method for delay two; remarks on the delay-two Ricker map",
+   "readWhat": "introduction pp. 894-899, references, full-text search for Ricker",
+   "evidenceLocator": "https://doi.org/10.1088/1361-6544/abcd05",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "J. Dudas, Global stability for the delayed logistic map, PhD thesis, University of Szeged (2021)",
+   "usedFor": "status of the delay-two Ricker case",
+   "readWhat": "introduction, summary (pp. 8 and 91-92), full-text search",
+   "evidenceLocator": "University of Szeged doctoral repository",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "J. Dudas, talk abstracts, CSM 2016 and CSM 2018, University of Szeged",
+   "usedFor": "related unpublished work; no priority claim",
+   "readWhat": "both abstracts in full",
+   "evidenceLocator": "https://www.math.u-szeged.hu/CSM/CSM2018/program.php",
+   "date": "2026-12-21"
+  },
+  {
+   "citation": "A. Garab, PhD thesis, University of Szeged (2014), in Hungarian",
+   "usedFor": "statement that the conjecture is open for d >= 2",
+   "readWhat": "Section 3.2 introduction pp. 80-82 and Section 3.3 pp. 94-95, full-text search",
+   "evidenceLocator": "University of Szeged doctoral repository",
+   "date": "2026-12-21"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "Delay d >= 3 is not addressed",
+   "closingQuestion": "Does a polynomial Lyapunov function on an absorbing box exist and certify for d = 3?",
+   "triedOrSearched": "not tried; needs a new polynomial, a new absorbing region and a larger computation",
+   "estimatedCost": "research project",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "separate research question",
+   "whyNotClosedNow": "Section 10"
+  },
+  {
+   "limitation": "No convergence rate at the critical value",
+   "closingQuestion": "Can the n^(-1/2) decay suggested by Proposition 8.1 and Figure 1(b) be proved?",
+   "triedOrSearched": "normal-form computation (supplementary) and numerical illustration only",
+   "estimatedCost": "new analysis",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "not needed for the theorem",
+   "whyNotClosedNow": "Section 10"
+  },
+  {
+   "limitation": "Above the threshold only instability is claimed",
+   "closingQuestion": "What attractors exist for alpha > alpha*?",
+   "triedOrSearched": "outside the conjecture",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "outside the scope of the conjecture",
+   "whyNotClosedNow": "Section 10"
+  },
+  {
+   "limitation": "The two implementations share the mathematical reduction and were prepared in the same investigation",
+   "closingQuestion": "Can an independent formalisation or an unaffiliated reimplementation check the reduction and the certificate?",
+   "triedOrSearched": "second implementation with a different encoding and positivity test; coefficient-table comparison; six negative controls",
+   "estimatedCost": "a formalisation project or external reproduction",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs external effort",
+   "whyNotClosedNow": "Sections 10 and 11"
+  },
+  {
+   "limitation": "Not peer reviewed; not formalised; checks are internal and AI-assisted",
+   "closingQuestion": "Can a specialist referee confirm the argument?",
+   "triedOrSearched": "adversarial review by a separate AI model; targeted re-check of rewritten passages",
+   "estimatedCost": "weeks of specialist reading",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs external refereeing",
+   "whyNotClosedNow": "outside this release"
+  }
+ ],
+ "extensionScout": {
+  "by": "research lead, with AI-assisted review",
+  "date": "2026-12-22",
+  "proposals": [
+   "include the critical value alpha* in the theorem",
+   "make the Lyapunov neighbourhood explicit",
+   "compute the first Lyapunov coefficient at alpha*"
+  ],
+  "actions": [
+   "the critical value is included through the exact cancellation (4.2)",
+   "Proposition 3.3 gives the explicit neighbourhood |log(x_j/alpha)| <= 10^-3",
+   "Proposition 8.1 computes the coefficient exactly (supplementary, not used in the proof)"
+  ]
+ }
+}

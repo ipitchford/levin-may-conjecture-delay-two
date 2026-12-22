@@ -1,0 +1,4 @@
+Direct expansion and critical identity OK, 1402 nonzero terms
+Root enclosure endpoint 618033988749/1000000000000 passed, 2750 leaves
+Root enclosure endpoint 494427191/800000000 passed, 2750 leaves
+PASS. Projective sign check

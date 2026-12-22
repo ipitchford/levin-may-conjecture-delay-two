@@ -1,0 +1,84 @@
+\begin{thebibliography}{13}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bartha et~al.(2013)Bartha, Garab, and Krisztin]{BGK2013}
+Ferenc~A. Bartha, {\'A}bel Garab, and Tibor Krisztin.
+\newblock Local stability implies global stability for the 2-dimensional {R}icker map.
+\newblock \emph{Journal of Difference Equations and Applications}, 19\penalty0 (12):\penalty0 2043--2078, 2013.
+\newblock \doi{10.1080/10236198.2013.804916}.
+\newblock Preprint arXiv:1209.2406.
+
+\bibitem[Dud{\'a}s(2016)]{DudasCSM2016}
+J{\'a}nos Dud{\'a}s.
+\newblock Global stability of the 3-dimensional {R}icker map.
+\newblock Talk abstract, CSM 2016, University of Szeged, 2016.
+
+\bibitem[Dud{\'a}s(2018)]{DudasCSM2018}
+J{\'a}nos Dud{\'a}s.
+\newblock Global stability in difference equations.
+\newblock Talk abstract, CSM 2018, University of Szeged. Programme: \url{https://www.math.u-szeged.hu/CSM/CSM2018/program.php}, 2018.
+
+\bibitem[Dud{\'a}s(2019)]{Dudas2019}
+J{\'a}nos Dud{\'a}s.
+\newblock Global stability for the 2-dimensional logistic map.
+\newblock \emph{Journal of Difference Equations and Applications}, 25\penalty0 (2):\penalty0 179--201, 2019.
+\newblock \doi{10.1080/10236198.2018.1563600}.
+
+\bibitem[Dud{\'a}s(2021)]{DudasThesis2021}
+J{\'a}nos Dud{\'a}s.
+\newblock \emph{Global stability for the delayed logistic map}.
+\newblock PhD thesis, University of Szeged, 2021.
+
+\bibitem[Dud{\'a}s and Krisztin(2021)]{DudasKrisztin2021}
+J{\'a}nos Dud{\'a}s and Tibor Krisztin.
+\newblock Global stability for the three-dimensional logistic map.
+\newblock \emph{Nonlinearity}, 34\penalty0 (2):\penalty0 894--938, 2021.
+\newblock \doi{10.1088/1361-6544/abcd05}.
+
+\bibitem[Farouki(2012)]{Farouki2012}
+Rida~T. Farouki.
+\newblock The {B}ernstein polynomial basis: a centennial retrospective.
+\newblock \emph{Computer Aided Geometric Design}, 29\penalty0 (6):\penalty0 379--419, 2012.
+\newblock \doi{10.1016/j.cagd.2012.03.001}.
+
+\bibitem[Garab(2014)]{Garab2014}
+{\'A}bel Garab.
+\newblock \emph{Biol{\'o}giai jelens{\'e}geket modellez{\H{o}} k{\'e}sleltetett differenci{\'a}l- {\'e}s differenciaegyenletek vizsg{\'a}lata}.
+\newblock PhD thesis, University of Szeged, 2014.
+\newblock In Hungarian. Section~3.3 states that the conjecture remains open for $d\geq 2$.
+
+\bibitem[Koci{\'c} and Ladas(1992)]{KocicLadas1992}
+Vlajko~L. Koci{\'c} and Gerasimos Ladas.
+\newblock Global attractivity in nonlinear delay difference equations.
+\newblock \emph{Proceedings of the American Mathematical Society}, 115\penalty0 (4):\penalty0 1083--1088, 1992.
+\newblock \doi{10.1090/S0002-9939-1992-1100657-1}.
+
+\bibitem[Kuznetsov(2004)]{Kuznetsov2004}
+Yuri~A. Kuznetsov.
+\newblock \emph{Elements of Applied Bifurcation Theory}, volume 112 of \emph{Applied Mathematical Sciences}.
+\newblock Springer, New York, third edition, 2004.
+\newblock \doi{10.1007/978-1-4757-3978-7}.
+
+\bibitem[Levin and May(1976)]{LevinMay1976}
+Simon~A. Levin and Robert~M. May.
+\newblock A note on difference-delay equations.
+\newblock \emph{Theoretical Population Biology}, 9\penalty0 (2):\penalty0 178--187, 1976.
+\newblock \doi{10.1016/0040-5809(76)90043-5}.
+
+\bibitem[Liz et~al.(2006)Liz, Tkachenko, and Trofimchuk]{LTT2006}
+Eduardo Liz, Victor Tkachenko, and Sergei Trofimchuk.
+\newblock Global stability in discrete population models with delayed-density dependence.
+\newblock \emph{Mathematical Biosciences}, 199\penalty0 (1):\penalty0 26--37, 2006.
+\newblock \doi{10.1016/j.mbs.2005.03.016}.
+
+\bibitem[Tkachenko and Trofimchuk(2006)]{TT2006}
+Victor Tkachenko and Sergei Trofimchuk.
+\newblock A global attractivity criterion for nonlinear non-autonomous difference equations.
+\newblock \emph{Journal of Mathematical Analysis and Applications}, 322\penalty0 (2):\penalty0 901--912, 2006.
+\newblock \doi{10.1016/j.jmaa.2005.09.052}.
+
+\end{thebibliography}

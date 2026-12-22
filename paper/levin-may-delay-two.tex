@@ -1,0 +1,445 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyvrb}
+\usepackage{float}
+
+\hypersetup{
+  pdftitle={Local stability implies global stability for the delayed Ricker map with delay two},
+  pdfauthor={Anonymous},
+  pdfsubject={Levin--May conjecture, delay difference equations, computer-assisted proof},
+  pdfkeywords={Ricker map, delay difference equation, Levin--May conjecture, global stability, Lyapunov function, Bernstein polynomials, computer-assisted proof}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Bx}{\mathcal{B}}
+\newcommand{\astar}{\alpha^{*}}
+\newcommand{\code}[1]{\texttt{\hyphenchar\font=`\-\relax #1}}
+\sloppy
+
+\title{Local stability implies global stability\\ for the delayed Ricker map with delay two}
+\author{Anonymous\thanks{Evidence Press. Text released under CC0-1.0; code under the MIT licence. The proof and its verification programs were produced with AI assistance; see Section~\ref{sec:assurance} for exactly what was checked and how. This paper has not been peer reviewed and the proof has not been formalised in a proof assistant.}}
+\date{22 December 2026 {\small\(\cdot\) doi:\,\href{https://doi.org/10.5281/zenodo.25522565}{10.5281/zenodo.25522565} \(\cdot\) version 0.1.0-candidate}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1976 Levin and May asked whether, for the delayed Ricker population model $x_{n+1}=x_n\exp(\alpha-x_{n-d})$, the positive equilibrium attracts every positive solution whenever it is locally stable. For delay $d=1$ this was proved by Bartha, Garab and Krisztin in 2013. We prove it for delay $d=2$: for every $0<\alpha\le\astar=(\sqrt5-1)/2$ and every positive initial triple, the solution of $x_{n+1}=x_n\exp(\alpha-x_{n-2})$ converges to $\alpha$, and the equilibrium is Lyapunov stable; for $\alpha>\astar$ it is unstable. The sharp endpoint $\alpha=\astar$, where a Neimark--Sacker bifurcation occurs and the linearisation is neutral, is included. Previously published bounds reached $\alpha<5/9$. The proof is computer-assisted. In logarithmic coordinates an elementary argument confines every orbit to an explicit box, and a single quartic polynomial $V_h$, depending linearly on the parameter, decreases strictly along the map on that box for the whole parameter interval $[1/3,\astar]$. The decrease inequality is reduced, with a rigorous Taylor remainder bound, to the nonnegativity of finitely many polynomials, which is certified in exact rational arithmetic by Bernstein expansion and de Casteljau subdivision on 2,750 rectangles. A second implementation, written with a different algebraic encoding and a different positivity test, reproduces the certificate, and six deliberately broken inputs are rejected. Small parameters $0<\alpha\le 1/3$ are handled by hand.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+
+The Ricker map $x\mapsto x\exp(\alpha-x)$ is one of the standard models of a population with non-overlapping generations: $x_n$ is the (scaled) population in generation $n$ and $\alpha>0$ is the intrinsic growth rate. Levin and May \cite{LevinMay1976} considered the version in which crowding acts with a delay of $d$ generations,
+\begin{equation}\label{eq:ricker-d}
+  x_{n+1}=x_n\exp(\alpha-x_{n-d}),\qquad n\ge0,
+\end{equation}
+with positive initial data $x_{-d},\dots,x_0$. Its positive equilibrium is $x=\alpha$. Linearising, one finds that all eigenvalues at the equilibrium lie strictly inside the unit circle exactly when $0<\alpha<2\cos\bigl(\pi d/(2d+1)\bigr)$, and that at the right end of this range a pair of complex eigenvalues crosses the unit circle (a Neimark--Sacker bifurcation). Levin and May conjectured that local stability of the equilibrium implies its global stability: every positive solution should converge to $\alpha$ whenever the equilibrium is locally stable. We follow the formulation of Bartha, Garab and Krisztin \cite[\S1, eq.~(1.2)]{BGK2013}.
+
+For $d=1$ the critical value is $\alpha=1$, and Bartha, Garab and Krisztin proved the conjecture, including the critical value, by combining a normal-form analysis near the equilibrium with a rigorous computer-assisted enclosure of the global dynamics \cite[Theorem~1.1]{BGK2013}. For $d\ge2$ the state space is at least three-dimensional, the bifurcation takes place on a two-dimensional centre manifold inside a higher-dimensional space, and the delay-one method does not carry over directly \cite{BGK2013,Garab2014}.
+
+\subsection{Delay two}
+
+This paper treats $d=2$,
+\begin{equation}\label{eq:ricker}
+  x_{n+1}=x_n\exp(\alpha-x_{n-2}),\qquad (x_{-2},x_{-1},x_0)\in(0,\infty)^3 .
+\end{equation}
+Here the critical value is
+\[
+  \astar=2\cos(2\pi/5)=\frac{\sqrt5-1}{2}=0.6180339887\ldots,
+\]
+the reciprocal of the golden ratio. At $\alpha=\astar$ the linearisation has eigenvalues $e^{\pm i\pi/5}$ and $-\astar$ (Proposition~\ref{prop:linear}).
+
+The global-stability ranges proved before this paper for $d=2$ are shown in Figure~\ref{fig:ranges}(a). Kocić and Ladas \cite{KocicLadas1992} gave the condition $\alpha(d+1)\le1$, that is $\alpha\le1/3$ (as recorded in \cite{LTT2006}). Liz, Tkachenko and Trofimchuk \cite[Corollary~4.3 and its Ricker application]{LTT2006} proved global stability for $\alpha(d+1)\le3/2$, that is $\alpha\le1/2$. Tkachenko and Trofimchuk \cite{TT2006} proved global attractivity for $\alpha<3/(2(d+1))+1/(2(d+1)^2)$, for a class of maps containing the Ricker map; for $d=2$ this is $\alpha<5/9$. We take this last statement as recorded in equation~(1.4) of \cite{BGK2013}. The range $5/9\le\alpha\le\astar$, which includes the critical value itself, remained open in the published literature known to us; see Section~\ref{sec:context} for related unpublished work.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/figure1.pdf}
+  \caption{(a) Ranges of the growth parameter $\alpha$ for which global stability of the equilibrium of \eqref{eq:ricker} has been proved. The shaded band $[5/9,\astar]$ is newly covered by Theorem~\ref{thm:main}; the dashed line marks the critical value $\astar$, beyond which the equilibrium is unstable. (b) A numerical illustration, not part of the proof: in logarithmic coordinates $y_n=\log(x_n/\alpha)$, an orbit at $\alpha=0.55$ decays geometrically, while at the critical value $\alpha=\astar$ the same start appears to decay only like a constant times $n^{-1/2}$, as expected at a weakly attracting Neimark--Sacker point (Section~\ref{sec:cubic}). Source: \code{paper/figures/make\_figure.py}.}
+  \label{fig:ranges}
+\end{figure}
+
+\subsection{Main result}
+
+\begin{theorem}\label{thm:main}
+Let $\astar=(\sqrt5-1)/2$. For every $0<\alpha\le\astar$ and every $(x_{-2},x_{-1},x_0)\in(0,\infty)^3$, the solution of \eqref{eq:ricker} satisfies $x_n\to\alpha$ as $n\to\infty$, and the fixed point $(\alpha,\alpha,\alpha)$ of the associated three-dimensional map is Lyapunov stable in the positive octant. For $\alpha>\astar$ the fixed point is unstable. Hence the set of $\alpha>0$ for which the equilibrium is globally asymptotically stable on $(0,\infty)^3$ is exactly $(0,\astar]$, its sharp right endpoint included.
+\end{theorem}
+
+The proof is computer-assisted: one inequality for an explicit quartic polynomial on an explicit box (Lemma~\ref{lem:decrease}) is established by an exact finite computation. Everything else is proved by hand. No orbit simulation and no previously published stability bound enters the proof.
+
+\paragraph{The idea in brief.} In logarithmic coordinates the map becomes $(u,v,w)\mapsto(v,w,w-\alpha(e^u-1))$. For $1/3\le\alpha\le\astar$, an elementary argument shows that every orbit eventually enters the box $\Bx=[-7/5,3/4]^3$ and stays there (Lemma~\ref{lem:box}); this box is fixed once and for all and is not required to be mapped into itself. On $\Bx$ we exhibit a single polynomial $V_h$ of degree four, whose coefficients depend linearly on a parameter coordinate $h\in[0,1]$, that strictly decreases along the map at a quantified rate (Lemma~\ref{lem:decrease}). Because the decrease holds on the whole absorbing box, the same inequality handles both the entry of orbits into a small neighbourhood of the equilibrium and the convergence inside it; no separate centre-manifold estimate is needed. At the critical parameter the decrease is only quartic near the equilibrium, and the quadratic and cubic parts of $V_h$ are chosen so that the second- and third-order terms of the decrease cancel exactly in the neutral direction (identity \eqref{eq:cancel}).
+
+\subsection{Summary of claims}
+
+Table~\ref{tab:claims} lists each claim, where it is proved and how it is checked. Claims C1--C6 together give Theorem~\ref{thm:main}. Claim C7 is a supplementary normal-form computation that explains the slow decay at $\astar$ and is not used in the proof.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+ & Claim & Where & How established \\
+\midrule
+C1 & Global convergence for $0<\alpha\le1/3$ & Prop.~\ref{prop:small} & By hand \\
+C2 & Every orbit is eventually in $\Bx=[-7/5,3/4]^3$ for $1/3\le\alpha\le\astar$ & Lemma~\ref{lem:box} & By hand; two rational inequalities checked exactly by \code{verify.py} \\
+C3 & Decrease inequality \eqref{eq:decrease} for $V_h$ on $\Bx$, all $h\in[0,1]$ & Lemma~\ref{lem:decrease} & Computer-assisted: exact certificate \code{verify.py}; second implementation \code{crosscheck.py}; table check \code{compare.py}; six negative controls \code{controls.py} \\
+C4 & Global convergence for $1/3\le\alpha\le\astar$ & Prop.~\ref{prop:converge} & By hand from C2, C3 \\
+C5 & Lyapunov stability for $0<\alpha\le\astar$, with an explicit neighbourhood for $1/3\le\alpha\le\astar$ & Props.~\ref{prop:lyapunov}, \ref{prop:linear} & By hand from C2, C3 and linearisation \\
+C6 & Instability for $\alpha>\astar$ & Prop.~\ref{prop:linear} & By hand (invariant cone) \\
+C7 & First Lyapunov coefficient $\ell_1=(3\astar-8)/44<0$ at $\astar$ (supplementary) & Prop.~\ref{prop:cubic} & By hand; exact identity checked by \code{radial.py} \\
+\bottomrule
+\end{tabularx}
+\caption{Claims, their location and how each is established.}
+\label{tab:claims}
+\end{table}
+
+\subsection{Notation}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\astar$, $A$ & $(\sqrt5-1)/2$, the critical parameter; $A$ is used in algebraic formulas, where $A^2=1-A$ \\
+$B$ & $1/3$, the left end of the parameter interval treated by the certificate \\
+$y_n$ & $\log(x_n/\alpha)$, logarithmic coordinates \\
+$X_n$ & $(y_{n-2},y_{n-1},y_n)$, the state in chronological order (oldest first) \\
+$F_\alpha$ & $(u,v,w)\mapsto(v,w,w-\alpha(e^u-1))$, the map in logarithmic coordinates \\
+$L,U$ & $-7/5$ and $3/4$; $\Bx=[L,U]^3$ is the absorbing box \\
+$h$ & $(A-\alpha)/(A-B)\in[0,1]$, the parameter coordinate; $h=0$ at $\alpha=\astar$, $h=1$ at $\alpha=1/3$ \\
+$S(X)$ & $u^2+v^2+w^2$ for $X=(u,v,w)$ \\
+$V_h$ & the quartic Lyapunov polynomial of Section~\ref{sec:poly} \\
+$T(X)$ & $u-(1+A)v+w$, the linear form that the linearisation at $\astar$ multiplies by $-A$ \\
+$\|\cdot\|_\infty$ & maximum norm on $\R^3$ \\
+\bottomrule
+\end{tabularx}
+\caption{Notation.}
+\label{tab:notation}
+\end{table}
+
+\subsection{Organisation}
+
+Section~\ref{sec:box} passes to logarithmic coordinates and constructs the absorbing box. Section~\ref{sec:lyap} states the decrease lemma and derives global convergence and Lyapunov stability from it. Section~\ref{sec:poly} gives the polynomial $V_h$ exactly. Section~\ref{sec:finite} reduces the decrease lemma to a finite computation and describes precisely what the programs certify. Section~\ref{sec:small} treats small parameters and the linear stability and instability statements, and Section~\ref{sec:proof} assembles the proof of Theorem~\ref{thm:main}. Section~\ref{sec:cubic} gives the supplementary normal-form coefficient. Sections~\ref{sec:context}--\ref{sec:repro} discuss related work, limitations, the provenance of the result and how to reproduce the computation, and Section~\ref{sec:plain} is a plain-English summary.
+
+\section{Logarithmic coordinates and an absorbing box}\label{sec:box}
+
+Positivity of $x_n$ persists under \eqref{eq:ricker}. Put $y_n=\log(x_n/\alpha)$ and $X_n=(y_{n-2},y_{n-1},y_n)$. Then $X_{n+1}=F_\alpha(X_n)$ with
+\[
+  F_\alpha(u,v,w)=\bigl(v,\,w,\,w-\alpha(e^u-1)\bigr),
+\]
+and the increments are
+\begin{equation}\label{eq:increment}
+  y_{n+1}-y_n=\alpha\bigl(1-e^{y_{n-2}}\bigr).
+\end{equation}
+The change of variables $x\mapsto\log(x/\alpha)$ is a homeomorphism of $(0,\infty)^3$ onto $\R^3$ taking the equilibrium to the origin.
+
+\begin{lemma}[Eventually one-signed sequences]\label{lem:onesign}
+If $(y_n)$ is eventually nonnegative, it eventually decreases weakly to a finite limit; if eventually nonpositive, it eventually increases weakly to a finite limit. In both cases the limit is $0$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:increment}, once the delayed term $y_{n-2}$ has a fixed sign the increments have the opposite (weak) sign, so the sequence is eventually monotone and bounded by its sign, hence convergent. Taking limits in \eqref{eq:increment} gives $\alpha(1-e^{y})=0$ for the limit $y$, so $y=0$.
+\end{proof}
+
+Set $B=1/3$, $L=-7/5$, $U=3/4$ and $\Bx=[L,U]^3$.
+
+\begin{lemma}[Absorbing box]\label{lem:box}
+Let $B\le\alpha\le A$. Every solution of \eqref{eq:increment} either converges to $0$ or satisfies $X_n\in\Bx$ for all sufficiently large $n$. More precisely, $y_n\le U$ for $n\ge5$, and if $y_k\ge0$ for some $k\ge7$ then $X_n\in\Bx$ for all $n\ge k+2$.
+\end{lemma}
+
+\begin{proof}
+\emph{Upper barrier.} Each increment is at most $\alpha$, so $y_{j-1}\ge y_j-\alpha$ and $y_{j-2}\ge y_j-2\alpha$. Hence for $j\ge2$, summing three increments,
+\[
+\begin{aligned}
+ y_{j+3}
+ &= y_j+3\alpha-\alpha\bigl(e^{y_j}+e^{y_{j-1}}+e^{y_{j-2}}\bigr)\\
+ &\le y_j+3\alpha-\alpha\bigl(1+e^{-\alpha}+e^{-2\alpha}\bigr)e^{y_j}\\
+ &\le 3\alpha-1-\log\bigl(\alpha(1+e^{-\alpha}+e^{-2\alpha})\bigr).
+\end{aligned}
+\]
+The last step maximises $t-ce^t$ over $t\in\R$. The final expression is increasing in $\alpha$ for $\alpha\ge1/3$, because $3-1/\alpha\ge0$ and the exponential sum decreases. At $a=31/50>A$ the exact rational checks of Section~\ref{sec:enclosure} give
+\begin{equation}\label{eq:barriers}
+ e^{3a-1-U}<a\bigl(1+e^{-a}+e^{-2a}\bigr),\qquad a\bigl(e^U-1\bigr)<7/10 .
+\end{equation}
+The first inequality gives $y_n\le U$ for $n\ge5$. By \eqref{eq:increment} and the second inequality, every increment $y_{n+1}-y_n$ with $n\ge7$ is at least $-7/10$.
+
+\emph{Lower barrier.} Suppose $y_k\ge0$ with $k\ge7$, followed by a run of negative terms. The first two terms of the run are at least $-7/10$ and $-7/5$ respectively. For a third term, the update at index $k+2$ adds $\alpha(1-e^{y_k})$, so $y_{k+3}\ge y_k+\alpha(1-e^{y_k})-7/5$. On $0\le t\le U$ we have $t+\alpha(1-e^t)\ge0$, by concavity and the endpoint values ($0$ at $t=0$, and $U+\alpha(1-e^U)>U-7/10>0$). Thus $y_{k+3}\ge-7/5$. Any further terms within the run increase, since their delayed data are negative. Hence every negative run beginning after index $7$ stays above $L$, and every term from index $5$ on is at most $U$.
+
+This proves absorption as soon as there is a nonnegative term at or after index $7$. Otherwise the sequence is eventually negative and Lemma~\ref{lem:onesign} applies. We do not require $F_\alpha$ to map the whole box into itself.
+\end{proof}
+
+\section{The decrease lemma and its consequences}\label{sec:lyap}
+
+For $B\le\alpha\le A$ let
+\[
+ h=\frac{A-\alpha}{A-B}\in[0,1],\qquad S(u,v,w)=u^2+v^2+w^2 .
+\]
+
+\begin{lemma}[Decrease lemma]\label{lem:decrease}
+The polynomial $V_h$ of Section~\ref{sec:poly} satisfies, for every $h\in[0,1]$ and every $X\in\Bx$,
+\begin{equation}\label{eq:decrease}
+ V_h(X)-V_h\bigl(F_\alpha(X)\bigr)\ \ge\ \frac{S(X)^2+h\,S(X)}{1000},\qquad \alpha=A-(A-B)h .
+\end{equation}
+\end{lemma}
+
+Lemma~\ref{lem:decrease} is the computer-assisted step; its proof occupies Sections~\ref{sec:poly} and~\ref{sec:finite}. We first draw its consequences. Note that $V_h$ is not required to be positive definite, or even bounded below, outside the box.
+
+\begin{proposition}[Global convergence for $1/3\le\alpha\le\alpha^{*}$]\label{prop:converge}
+Assume Lemma~\ref{lem:decrease}. For $B\le\alpha\le A$, every solution of \eqref{eq:ricker} with positive initial data converges to $\alpha$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:box}, either $y_n\to0$ or $X_n\in\Bx$ for all $n\ge N$. In the second case $V_h$ is bounded below on the compact set $\Bx$, say by $m_h$. Summing \eqref{eq:decrease} from $N$ to $M$ gives
+\[
+ \frac1{1000}\sum_{n=N}^{M}S(X_n)^2\le V_h(X_N)-V_h(X_{M+1})\le V_h(X_N)-m_h ,
+\]
+so $\sum_{n\ge N}S(X_n)^2<\infty$ and $X_n\to0$. This uses only the quartic term of the margin and so holds also at $h=0$, that is at $\alpha=\astar$.
+\end{proof}
+
+\begin{proposition}[Lyapunov stability with an explicit neighbourhood]\label{prop:lyapunov}
+Assume Lemma~\ref{lem:decrease} and let $B\le\alpha\le A$. If $\delta=\|X_0\|_\infty\le10^{-3}$, then $X_n\in\Bx$ for all $n\ge0$ and
+\[
+ \|X_n\|_\infty^4\le S(X_n)^2\le 1000\,V_h(X_0)\le 11000\,\delta^2\qquad(n\ge0).
+\]
+Consequently, given $\varepsilon>0$ and $\delta\le\min\{10^{-3},\ \varepsilon^2/\sqrt{11000}\}$, we have $\|X_n\|_\infty\le\varepsilon$ for every $n\ge0$. In logarithmic coordinates the fixed point is Lyapunov stable, uniformly in $\alpha\in[B,A]$; hence, for each such $\alpha$, it is Lyapunov stable in the original coordinates.
+\end{proposition}
+
+\begin{proof}
+While all entries are at most $1/4$ in absolute value, the maximum norm grows by a factor of at most two per step, since $\alpha e^{1/4}<1$ (use $e^{1/4}\le4/3$). Induction through step $7$ gives $\|X_n\|_\infty\le2^7\delta<1/4$ for $n\le7$. The upper bound $y_n\le U$ of Lemma~\ref{lem:box} therefore holds at every index, including the initial triple, and the negative-run argument in the proof of Lemma~\ref{lem:box} works from any $k\ge0$. If the sequence starts negative at index zero, its initial negative run can only decrease through its first two updates, after which it increases as long as the run lasts. Hence $X_n\in\Bx$ for all $n\ge0$.
+
+By Proposition~\ref{prop:converge}, $X_n\to0$, and $V_h(0)=0$. Letting the upper index tend to infinity in the telescoping sum of \eqref{eq:decrease} from $0$ gives $S(X_n)^2/1000\le V_h(X_0)$ for each $n\ge0$. The sum of the absolute values of the coefficients of $V_h$ is less than $11$ (Section~\ref{sec:tail}) and all its terms have degree at least two, so $V_h(X_0)\le11\delta^2$ for $\delta\le1$. Finally $\|X\|_\infty^4\le S(X)^2$. With $\delta\le\varepsilon^2/\sqrt{11000}$ this gives $\|X_n\|_\infty^4\le11000\,\delta^2\le\varepsilon^4$.
+
+The change of variables $x\mapsto\log(x/\alpha)$ and its inverse are continuous at the fixed point, so stability transfers to the original coordinates for each fixed $\alpha$. In particular $|\log(x_j/\alpha)|\le10^{-3}$ for $j=-2,-1,0$ is an explicit neighbourhood to which the estimate applies for all iterates.
+\end{proof}
+
+\section{The polynomial \texorpdfstring{$V_h$}{V\_h}}\label{sec:poly}
+
+For degree $d$, order the monomials $u^{d-j-k}v^jw^k$ by increasing $k$ from $0$ to $d$, and within each $k$ by increasing $j$ from $0$ to $d-k$. Denote the vector of these monomials by $m_d$. Define
+\begin{equation}\label{eq:V}
+ V_h=\sum_{d=2}^4\left(\frac{p_d+A\,q_d}{110000}+\frac{h\,g_d}{1000}\right)\cdot m_d ,
+\end{equation}
+with the integer vectors below, given in that order. This table is the authoritative statement of $V_h$; the program \code{compare.py} reads it from this file and checks it against both implementations.
+
+\begin{Verbatim}[fontsize=\footnotesize]
+p2 = [116270, -31350, 128810, -91190, -135080, 110000]
+q2 = [-110000, 97460, -103730, 18810, 103730, 0]
+g2 = [-36, -34, -81, 0, 0, 61]
+p3 = [32451, -71042, -15285, 32451, 12280, 123274, -58762, -81678, 26311, 35953]
+q3 = [-11653, 96596, 3005, -11653, 15285, -83192, 111881, -20041, -100228, 56751]
+g3 = [-18, 0, 0, -47, 0, 0, -3, 0, 0, 0]
+p4 = [3630, 770, 2420, 0, 6490, 6600, -19580, -24420, 0, 26400, 53130, 21450, -51260, -32780, 30580]
+q4 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+g4 = [0, -7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27]
+\end{Verbatim}
+
+For example, $m_2=(u^2,uv,v^2,uw,vw,w^2)$, so the coefficient of $w^2$ in $V_h$ is $1+61h/1000$.
+
+\paragraph{The design condition at the critical parameter.} Write $T=u-(1+A)v+w$. A direct computation shows that the linear part of $F_A$ multiplies $T$ by $-A$. The quadratic and cubic parts of $V_h$ were chosen so that, at $h=0$, the Taylor expansion of the decrease $V_0(X)-V_0(F_A(X))$ through degree three is exactly
+\begin{equation}\label{eq:cancel}
+ \frac{57}{1000}\,T(X)^2+0\cdot(\text{cubic terms}) .
+\end{equation}
+Since $T$ is a left eigenvector of the critical linearisation for the eigenvalue $-A$, the plane $\{T=0\}$ is invariant under the critical linearisation, which restricted to it has the neutral eigenvalues $e^{\pm i\pi/5}$ (the real invariant spectral subspace of that pair). Thus at $h=0$ the quadratic part of the decrease vanishes exactly on the neutral plane and the cubic part vanishes identically, so along the neutral directions the decrease is governed by quartic terms. With the coefficient of $w^2$ fixed to one at $h=0$, these conditions are linear in the unknown coefficients. The quartic terms and the $h$-dependent correction were found by fitting the inequality at trial points (a heuristic search that plays no role in the proof). Only the exact data displayed above and the verification below are used to prove \eqref{eq:decrease}.
+
+\section{Finite proof of the decrease lemma}\label{sec:finite}
+
+This section reduces Lemma~\ref{lem:decrease} to finitely many exact sign checks and states precisely what the programs certify.
+
+\subsection{An enclosure of the exponential}\label{sec:enclosure}
+
+For $0\le t<1$ the first nine terms of the exponential series plus $t^9/(9!\,(1-t/10))$ give an upper bound for $e^t$, because the ratios of consecutive omitted terms are at most $t/10$. Using reciprocals for negative exponents, this proves the two strict inequalities \eqref{eq:barriers} by rational arithmetic. The same bound at $t=7/10$, raised to the eighth power, gives $e^{28/5}<300$.
+
+\subsection{Radial reduction and a uniform Taylor remainder}\label{sec:tail}
+
+Every nonzero $X\in\Bx$ can be written $X=rD$ with $0<r\le1$ and $D$ on a face of $\Bx$: take $r$ to be the largest of $X_i/U$ over nonnegative entries and $X_i/L$ over negative entries. Let $P$ be the Taylor polynomial in $X$, through total degree $24$, of
+\[
+ V_h(X)-V_h\bigl(F_\alpha(X)\bigr)-\frac{S(X)^2+hS(X)}{1000},\qquad \alpha=A-(A-B)h .
+\]
+It has degree at most $5$ in $h$ and coefficients in $\Q(A)$. For a term $u^iv^jw^k$ of $V_h$, the composed expression is $v^iw^j\bigl(w-\alpha(e^u-1)\bigr)^k$, and the coefficient of $u^d$ in $(e^u-1)^p$ is
+\[
+ \frac{1}{d!}\sum_{b=0}^{p}(-1)^{p-b}\binom pb b^d\qquad(0^0=1).
+\]
+Expanding by these formulas also verifies \eqref{eq:cancel} exactly, using $A^2=1-A$. The subtracted margin has no term of degree two or three at $h=0$.
+
+\begin{lemma}[Taylor remainder]\label{lem:tail}
+For $X=rD$ as above, $0\le r\le1$ and $0\le h\le1$, the difference between $V_h(X)-V_h(F_\alpha(X))-(S^2+hS)/1000$ and $P(h,X)$ is at most $r^4/50000$ in absolute value.
+\end{lemma}
+
+\begin{proof}
+For a power series $\sum_jc_jr^j$ use the weighted norm $\sum_j|c_j|4^j$, which is submultiplicative under multiplication of series. Each coordinate of $F_\alpha(rD)$, as a series in $r$, has norm at most
+\[
+ 4\cdot\tfrac75+\tfrac{31}{50}\bigl(e^{28/5}-1\bigr)<200 .
+\]
+The sum of the absolute values of the coefficients of $V_h$, as a polynomial in $u,v,w,h$, is less than $11$ by direct arithmetic. Hence for fixed $0\le h\le1$ the composed term $V_h(F_\alpha(rD))$ has norm at most $11\cdot200^4$. The other terms have degree at most four in $r$ and are reproduced exactly by $P$. For $0\le r\le1$ the absolute error after degree $24$ is therefore at most
+\[
+ 11\cdot200^4\,(r/4)^{25}\le r^4/50000 .\qedhere
+\]
+\end{proof}
+
+By Lemma~\ref{lem:tail} it suffices to prove that
+\begin{equation}\label{eq:G}
+ G(h,r,D)=\frac{P(h,rD)}{r^2}-\frac{r^2}{50000}
+\end{equation}
+is nonnegative on all six faces of $\Bx$ and for $0\le h,r\le1$. The division is exact as a polynomial operation, since $P$ has no terms of degree less than two. At $X=0$ the original inequality holds with equality.
+
+\subsection{Bernstein expansion and subdivision}\label{sec:bernstein}
+
+The Bernstein basis of degree $n$ on $[0,1]$ consists of $\binom ni t^i(1-t)^{n-i}$, $0\le i\le n$. Its members are nonnegative and sum to one, so a polynomial whose Bernstein coefficients are all nonnegative is nonnegative on $[0,1]$ \cite{Farouki2012}. For the monomial $t^j$ the coefficient at index $i$ is $\binom ij/\binom nj$, with out-of-range binomials zero. For a coordinate ranging over $[L,U]$, the corresponding coefficient of its $j$th power is
+\[
+ \sum_{s=0}^{j}\frac{\binom is\binom{n-i}{j-s}}{\binom nj}\,U^sL^{j-s}.
+\]
+To see this, choose $j$ slots among $n$, each independently valued $U$ with probability $t$ and $L$ otherwise; the expected product is $(L+(U-L)t)^j$, and conditioning on the total number of high slots gives the formula.
+
+Convert \eqref{eq:G} to this basis in $(h,r)$ at degrees $(5,22)$. For each face this gives $6\cdot23$ coefficient polynomials in the two free coordinates of the face. At $h$-index $0$ and $r$-indices $0$ and $1$, both coefficients equal $57\,T(D)^2/1000$ by \eqref{eq:cancel}: the $h$-index $0$ selects $h=0$, and only the constant and linear terms in $r$ enter those two slots. These $12$ cases (two on each of six faces) are nonnegative identically.
+
+For each of the other $6\,(6\cdot23-2)=816$ coefficient polynomials, convert the two free coordinates on $[L,U]$ to Bernstein form, at degree $24$ for the oldest coordinate $u$ if it is free and degree $4$ for each other free coordinate. These degree bounds follow directly from the composed monomials. A rectangle passes when all its coefficients are strictly positive. If not, bisect one free interval, alternating axes; on each child the Bernstein coefficients are obtained by successive pairwise averages of neighbours along that axis, taking the left and right edges of the resulting triangle in parameter order (de Casteljau subdivision \cite{Farouki2012}). Both children must pass.
+
+\begin{proposition}[Certified computation]\label{prop:certificate}
+The program \code{verify.py} establishes, in exact arithmetic, the inequalities \eqref{eq:barriers}, the bound $e^{28/5}<300$, the coefficient bound and Taylor tail of Lemma~\ref{lem:tail}, the identity \eqref{eq:cancel}, and the strict positivity of all Bernstein coefficients on a cover of each of the $816$ coefficient polynomials by $2{,}750$ terminal rectangles, of maximum subdivision depth $12$. Consequently $G\ge0$ on all faces for $0\le h,r\le1$, and Lemma~\ref{lem:decrease} holds.
+\end{proposition}
+
+\paragraph{Arithmetic.} \code{verify.py} uses only the Python standard library (integers and the \code{Fraction} type of the \code{fractions} module). It represents elements of $\Q(A)$ exactly as pairs $x+yA$ until the last conversion. It brackets $A$ between consecutive multiples of $10^{-30}$, verified by squaring, and takes the lower endpoint when $y\ge0$ and the upper one when $y<0$, so each value is replaced by a lower bound. Within each grid it clears positive common denominators and keeps one common positive scale. Integer division rounded down at each bisection preserves lower bounds, including for negative entries. A nonpositive corner coefficient or an unresolved subdivision depth causes the program to exit with failure. The terminal rectangle counts at depths $0$ through $12$ were
+\[
+ (337,346,1066,110,310,90,165,48,120,25,76,15,42).
+\]
+The tensor-product Bernstein basis in $(h,r)$ is nonnegative, so nonnegativity of all coefficient polynomials proves \eqref{eq:G} and hence \eqref{eq:decrease}.
+
+\subsection{Second implementation}\label{sec:second}
+
+\code{crosscheck.py} is a second encoding of the same finite argument, using the FLINT library through python-flint. It enters the potential by hand in a different algebraic form from \code{verify.py}, forms $V_h(X)-V_h(F_\alpha(X))$ explicitly as a multivariate polynomial in $(u,v,w,h,A)$, substitutes the degree-$24$ exponential series directly, reduces modulo $A^2+A-1$ and discards terms above spatial degree $24$. It uses the same proved remainder bound (Lemma~\ref{lem:tail}). For positivity it does not use de Casteljau subdivision. Instead, for each interval $[l,b]$ it substitutes $(l+bz)/(1+z)$ and clears the factor $(1+z)^n$; positive coefficients give positivity for $z\ge0$, and at the upper endpoint through the leading coefficient. This is algebraically the Bernstein test with the positive binomial factors left in place. The program recomputes the substitutions on subrectangles with exact FLINT matrices. It checks the $12$ exceptional cases by the exact identity \eqref{eq:cancel}, and tests the other coefficients at both ends of the enclosure $[618033988749,\,618033988750]/10^{12}$ of $A$. After reduction all the expressions being bounded are affine in $A$, so checking both ends suffices. Each endpoint passed with $2{,}750$ leaves.
+
+\code{compare.py} reads the coefficient table of Section~\ref{sec:poly} from this paper's source file and checks that both programs encode exactly that polynomial, and that the two expansions agree on every one of their $1{,}402$ nonzero coefficients.
+
+Both implementations share the mathematical reduction of Sections~\ref{sec:tail}--\ref{sec:bernstein}, and both were prepared in the same investigation. Their agreement is therefore a check on the encoding and the arithmetic, not an independent proof.
+
+\subsection{Negative controls}\label{sec:controls}
+
+\code{controls.py} runs \code{verify.py} with six deliberately invalid inputs and requires each run to exit with failure and the expected diagnostic: a supercritical parameter, a perturbed cubic coefficient, a tightened absorbing box, an insufficient Taylor-tail allowance, an excessive margin and a missing quartic term. The supercritical control uses $h=-10^{-4}$ on the ray $\varepsilon(1,0,-1)$, where the coefficient of $\varepsilon^2$ in the decrease is below $-6\cdot10^{-5}$. The other five test that invalid proof inputs or unmet sufficient inequalities are detected.
+
+\section{Small parameters and sharpness}\label{sec:small}
+
+\begin{proposition}[Global convergence for $0<\alpha\le1/3$]\label{prop:small}
+For $0<\alpha\le1/3$ every solution of \eqref{eq:ricker} with positive initial data converges to $\alpha$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:onesign}, only sequences $(y_n)$ with infinitely many terms of each strict sign need consideration. From the last nonpositive term preceding a positive run there are at most three increments before all further increments within the run are negative, and each increment is at most $\alpha$. Hence eventually $y_n\le3\alpha$. Similarly, the first three increments from the last nonnegative term before a sufficiently late negative run are each bounded below by $\alpha(1-e^{3\alpha})$, and any further terms in the run increase. Thus $m=\liminf y_n$ and $M=\limsup y_n$ are finite, with $m\le0\le M$. Using instead the eventual bounds $m-\varepsilon\le y_n\le M+\varepsilon$ for the delayed data in the same argument and letting $\varepsilon\downarrow0$ gives
+\[
+ M\le3\alpha(1-e^m)\le1-e^m,\qquad m\ge3\alpha(1-e^M)\ge1-e^M .
+\]
+Consequently $M\le1-\exp(1-e^M)$. The right-hand side, as a function of $M$, vanishes at $0$ and has derivative $\exp(M+1-e^M)<1$ for $M>0$. Thus $M=0$, and then $m\ge1-e^0=0$, so $m=M=0$.
+\end{proof}
+
+\begin{proposition}[Linear stability and instability]\label{prop:linear}
+Write $\alpha=s^2(1+s)$ with the unique $s>0$. The characteristic polynomial of $DF_\alpha(0)$ is
+\[
+ P_\alpha(z)=z^3-z^2+\alpha=(z+s)\bigl(z^2-(1+s)z+s(1+s)\bigr).
+\]
+For $0<\alpha<\astar$ the fixed point is Lyapunov stable (indeed locally exponentially stable). At $\alpha=\astar$ the eigenvalues are $-\astar$ and $e^{\pm i\pi/5}$. For $\alpha>\astar$ the fixed point is unstable.
+\end{proposition}
+
+\begin{proof}
+For $0<s\le1/3$ both quadratic roots are positive and less than one: their sum is below two and the quadratic at $z=1$ equals $s^2>0$. For $s>1/3$ the pair is nonreal with modulus $\rho=\sqrt{s(1+s)}$. The critical case $\rho=1$ is $s=A$, giving $\alpha=A^2(1+A)=A$ and the pair $e^{\pm i\pi/5}$. Below it the powers of the linear part tend to zero. A fixed iterate then has derivative of norm less than one at the origin, and hence contracts a small ball by continuity of the derivative; continuity of the finitely many intervening iterates proves stability.
+
+Above $A$, $\rho>\max(1,s)$. Choose real linear coordinates $(Z,t)$, $Z\in\R^2$, in which the linear part acts by a rotation scaled by $\rho$ on $Z$ and by $-s$ on $t$. In the maximum of the two block norms the nonlinear error is at most $\varepsilon$ times the norm in a sufficiently small ball. Choose $\varepsilon$ with $\rho-\varepsilon>\max(1,s+\varepsilon)$. On the cone $|t|\le\|Z\|$ the new planar norm is at least $(\rho-\varepsilon)\|Z\|$ and the new transverse norm at most $(s+\varepsilon)\|Z\|$. The cone therefore persists until the orbit leaves the ball, and arbitrarily small nonzero starts in it must leave. This proves instability. Nothing is asserted here about the fate of individual orbits above the threshold.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Positivity persists, and in logarithmic coordinates convergence $x_n\to\alpha$ is equivalent to $X_n\to0$. For $0<\alpha\le1/3$, convergence is Proposition~\ref{prop:small}. For $1/3\le\alpha\le\astar$ it is Proposition~\ref{prop:converge}, which rests on Lemma~\ref{lem:box} and on Lemma~\ref{lem:decrease}, proved in Section~\ref{sec:finite} (Proposition~\ref{prop:certificate}). Lyapunov stability holds for $0<\alpha<\astar$ by Proposition~\ref{prop:linear} and for $1/3\le\alpha\le\astar$, including the critical value, by Proposition~\ref{prop:lyapunov}. Instability for $\alpha>\astar$ is Proposition~\ref{prop:linear}. Global asymptotic stability on $(0,\infty)^3$ therefore holds exactly for $0<\alpha\le\astar$. \qed
+
+\section{The neutral cubic coefficient (supplementary)}\label{sec:cubic}
+
+This section is not used in the proof of Theorem~\ref{thm:main}. It computes the first Lyapunov coefficient of the Neimark--Sacker bifurcation at $\astar$ \cite{Kuznetsov2004}, which explains why convergence at the critical value is slow (Figure~\ref{fig:ranges}(b)): for the truncated normal form, a negative coefficient makes the equilibrium weakly attracting, with amplitude decaying like a constant times $n^{-1/2}$.
+
+The convention here is to normalise the first coordinate of the complex eigenvector to $1$ and to use ordinary monomial coefficients, without factorials, in the change of variables. For $1/2\le s\le31/50$ take the root $z$ of the quadratic factor in the upper half plane, put $p=z\bar z=s(1+s)$, and abbreviate $P=P_\alpha$, $J=DF_\alpha(0)$ and $q(b)=(1,b,b^2)^{\mathsf T}$. The linear centre coordinates at criticality start with $X=q(z)\xi+\overline{q(z)}\bar\xi$; we continue this calculation algebraically to nearby parameters. Eliminating quadratic terms in the two-dimensional dynamics, the coefficients of $\xi^2$ and $\xi\bar\xi$ in the state parametrisation must be
+\[
+ H_{20}=-\frac{\alpha\,q(z^2)}{2P(z^2)},\qquad H_{11}=-\frac{\alpha\,q(p)}{P(p)} .
+\]
+Indeed $(bI-J)q(b)=P(b)e_3$, and the quadratic forcing is $-\alpha(\xi+\bar\xi)^2e_3/2$. The positive number $p$ cannot be a root of $P$, and $z^2$ lies in the upper half plane and differs from $z$.
+
+Use the left eigenfunctional for $z$ normalised to take the value $1$ on $q(z)$. It takes the value $1/P'(z)$ on $e_3$, as follows by differentiating the resolvent identity above and applying the functional. Setting its component of the cubic state coefficient at $\xi^2\bar\xi$ to zero, the coefficient $c$ of $\xi^2\bar\xi$ in the complex update follows by projecting the nonlinear forcing at that monomial:
+\[
+ c=-\frac{\alpha}{P'(z)}\left(\frac12-\frac{\alpha}{P(p)}-\frac{\alpha}{2P(z^2)}\right).
+\]
+Here $1/2$ comes from the cubic exponential term and the other two terms from inserting the quadratic corrections into the square. At $\astar$ there are no other cubic resonances for this component, since $z$ has order ten. Thus the radial coefficient in $|\xi'|=|\xi|(1+\ell_1|\xi|^2)+O(|\xi|^4)$, after removing nonresonant terms, is $\ell_1=\operatorname{Re}(c/z)$. This is a calculation of a finite Taylor expansion and requires no bound on a centre manifold.
+
+\begin{proposition}[First Lyapunov coefficient]\label{prop:cubic}
+Reduction by $z^2=(1+s)z-p$ gives $\operatorname{Re}(c/z)=N(s)/D(s)$, where
+\[
+\begin{aligned}
+ N(s)&=2+4s-12s^2-40s^3-36s^4-s^5+39s^6+53s^7+36s^8+13s^9+2s^{10},\\
+ D(s)&=4s^2(s+2)(3s+2)(s^3+s^2+2s+1)(s^3+3s^2+2s-1).
+\end{aligned}
+\]
+The denominator is positive and $N(s)<0$ throughout $1/2\le s\le31/50$. At criticality
+\[
+ \ell_1=\frac{3\astar-8}{44}\in(-0.140,-0.139).
+\]
+\end{proposition}
+
+\begin{proof}
+For the sign of $N$, bounding all positive terms at the right endpoint and all negative ones at the left still gives a strictly negative sum. The rational identity is checked by \code{radial.py}, which clears denominators and tests $41$ distinct integer arguments. This is exact: write $c/z=E/H$ after multiplying out $P(p)P(z^2)$ and clearing the factor $2$. Both $E$ and $H$ have degree at most $15$ when $s$ and $z$ have weight one and $\alpha$ has weight three. Conjugation replaces $z$ by $1+s-z$, and quadratic reduction does not increase degree, so the identity $D\operatorname{Re}(E\bar H)=N\,H\bar H$ has degree at most $40$. The formal real part takes $u+vz$ to $u+(1+s)v/2$. This polynomial test uses no division at the interpolation points. The value at $\astar$ and its enclosure are also checked exactly by \code{radial.py}.
+\end{proof}
+
+\section{Related work and attribution}\label{sec:context}
+
+The conjecture is due to Levin and May \cite{LevinMay1976}. The delay-two problem is the case $d=2$ of the conjecture as formulated by Bartha, Garab and Krisztin \cite[\S1, eq.~(1.2)]{BGK2013}, whose Theorem~1.1 settles delay one; Garab's thesis records the case $d\ge2$ as open \cite[\S3.3]{Garab2014}. The strongest earlier global-stability results for $d=2$ known to us are $\alpha\le1/2$, from the bound $\alpha\le3/(2(d+1))$ of Liz, Tkachenko and Trofimchuk \cite[Corollary~4.3]{LTT2006}, and $\alpha<5/9$, from the bound $\alpha<3/(2(d+1))+1/(2(d+1)^2)$ of Tkachenko and Trofimchuk \cite{TT2006}, as stated in equation~(1.4) of \cite{BGK2013}. The range newly covered here is therefore $5/9\le\alpha\le\astar$, including the critical value.
+
+Dudás and Krisztin proved global stability for the delayed logistic map with delay two \cite[Theorem~1]{DudasKrisztin2021}, extending the delay-one logistic result \cite{Dudas2019}, by an explicit centre-manifold neighbourhood combined with rigorous graph-based numerics. Page~899 of \cite{DudasKrisztin2021}, and the corresponding passages of Dudás's thesis \cite[pp.~8 and 91--92]{DudasThesis2021}, discuss extending that method to the delay-two Ricker map and identify the size of the attracting neighbourhood needed for the computer-aided step as the main question. Dudás also addressed this precise Ricker problem in a talk at CSM 2016 \cite{DudasCSM2016}, whose abstract announces results on the case $d=2$, and the abstract of a talk at CSM 2018 \cite{DudasCSM2018} states that the Ricker map with delay one or two can be handled with that technique. We inspected both abstracts; they give no detailed proof against which the present certificate can be compared, and to our knowledge no proof for the delay-two Ricker map has been published. We make no claim of priority.
+
+The method used here differs from both earlier computer-assisted approaches. It uses neither a centre-manifold reduction nor a graph enclosure of the global dynamics. Instead, a single polynomial Lyapunov function on an explicit absorbing box, valid uniformly for the whole parameter range $[1/3,\astar]$, is certified by Bernstein expansion \cite{Farouki2012}. The neutral directions at the critical value are handled by the exact cancellation \eqref{eq:cancel}, which makes the decrease quartic there.
+
+\section{Limitations and scope}\label{sec:limits}
+
+\begin{itemize}
+\item \emph{Computer-assisted.} Lemma~\ref{lem:decrease} rests on an exact finite computation. The computation uses only rational arithmetic, with the irrational number $A$ handled symbolically and replaced by a verified rational lower bound only at the last step, but its correctness depends on the correctness of the programs and of the Python and FLINT arithmetic used to run them.
+\item \emph{Not formalised and not peer reviewed.} The proof has not been checked in a proof assistant and has not been refereed. The two implementations share the mathematical reduction of Section~\ref{sec:finite} and were prepared in the same investigation.
+\item \emph{Delay $d\ge3$ is open here.} Nothing in this paper addresses $d\ge3$. The method would need a new polynomial, a new absorbing region and a larger computation, and we have not tried it.
+\item \emph{Slow convergence at the critical value.} At $\alpha=\astar$ a Neimark--Sacker bifurcation occurs and the linearisation is neutral, so convergence there is not exponential. Proposition~\ref{prop:cubic} and Figure~\ref{fig:ranges}(b) indicate decay like $n^{-1/2}$; no decay rate is proved here, and the theorem gives convergence without a rate.
+\item \emph{Above the threshold.} For $\alpha>\astar$ only instability of the equilibrium is proved; nothing is claimed about invariant curves or other attractors.
+\end{itemize}
+
+\section{How this result was obtained and checked}\label{sec:assurance}
+
+The proof, the polynomial $V_h$ and the verification programs were produced by an AI research system, starting from a literature survey of the problem. The polynomial was found by a heuristic numerical search (linear programming on sampled points); that search is exploratory and none of its output is used by the proof apart from the exact coefficients displayed in Section~\ref{sec:poly}.
+
+The result was checked internally as follows: (i) the exact certificate \code{verify.py}; (ii) the second implementation \code{crosscheck.py}, with a different encoding of the polynomial and a different positivity test; (iii) the coefficient comparison \code{compare.py} between this paper's table and both programs; (iv) six negative controls that must fail; (v) a separate floating-point sampling check of \eqref{eq:decrease} written from the displayed coefficients alone (shipped as an illustration, not part of the proof); and (vi) an adversarial review of the argument and code by a separate AI model, which re-derived the identity \eqref{eq:cancel}, the coefficient bound and the Taylor tail, replayed the programs, and judged the argument correct with two fixable gaps (a missing quantifier in the stability statement and incomplete attribution of earlier bounds), both corrected in this version. These are internal checks. They are not external peer review, independent human reproduction or formal verification.
+
+\section{Reproducing the computation}\label{sec:repro}
+
+The verification bundle accompanying this paper contains, in \code{verify/}, the programs \code{verify.py}, \code{controls.py}, \code{radial.py}, \code{crosscheck.py} and \code{compare.py}. The first three need only the Python standard library; the last two need python-flint 0.9.0 linked to FLINT 3.6.0. All inputs to the finite proof are embedded in the programs. Each program exits with status zero and prints a final line beginning with \code{PASS} on success. The command \code{bash verify/verify.sh full}, run from the bundle root, executes all five with \code{python -I -B -O} and compares each output with the reference output in \code{verify/expected/}; the bundle's \code{README.md} gives the interpreter command and alternatives. On the reference machine (Apple M2, CPython 3.14.7, python-flint 0.9.0, one thread) the complete replay took about 4 seconds of wall time and 36\,MB of memory.
+
+\section{Plain-English summary}\label{sec:plain}
+
+A classic model of an animal population that breeds once a year has a single knob: how fast the population grows when it is small. If crowding takes effect immediately, there is a well-understood range of growth rates for which the population settles down to a steady level. In 1976 Levin and May asked what happens when crowding acts with a delay, as when the size of this year's population depends on how crowded things were a few years ago. They conjectured that the population always settles to its steady level whenever small disturbances of that level die out.
+
+This paper proves their conjecture when the delay is two generations. Small disturbances die out exactly when the growth parameter is at most $(\sqrt5-1)/2\approx0.618$. We show that for every growth parameter in that range, every starting population with three positive initial values eventually settles to the steady level, including at the borderline value itself, where settling appears to be very slow. Before this work, the same conclusion had been published only for growth parameters below $5/9\approx0.556$.
+
+The proof uses a computer, but not to simulate populations. A short hand argument traps every population history in a fixed region. For growth parameters from $1/3$ up to the borderline, a computer then checks, in exact arithmetic with no rounding error, that one explicit formula always decreases along the dynamics in that region, which forces every history to settle; smaller growth parameters are handled by hand. The check was repeated by a second, differently written program. The proof was produced with AI assistance and checked internally; it has not yet been peer reviewed or formally verified, and the case of a delay of three or more generations remains open.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

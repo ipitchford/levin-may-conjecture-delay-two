@@ -1,0 +1,7 @@
+above rejected (exit 1): FAIL: negative quadratic drop above threshold
+cubic rejected (exit 1): FAIL: critical cubic identity
+box rejected (exit 1): FAIL: lower barrier
+tail rejected (exit 1): FAIL: Taylor tail
+margin rejected (exit 1): FAIL: h-index 0, r-index 2, face 0=-7/5: nonpositive face bound
+quartic rejected (exit 1): FAIL: h-index 0, r-index 3, face 0=-7/5: nonpositive face bound
+PASS. All six negative controls rejected

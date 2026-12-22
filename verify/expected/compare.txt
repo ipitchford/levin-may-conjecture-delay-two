@@ -1,0 +1,1 @@
+PASS. Paper table matches both potentials. All 1402 nonzero terms agree.
